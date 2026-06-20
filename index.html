@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plataforma de Inteligencia Comercial · Industrial Supply CM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --ink:#0E1419; --ink-2:#151D26; --ink-3:#1E2935; --steel:#2B3A47;
+  --paper:#EEF1F4; --card:#FFFFFF;
+  --copper:#C26A3A; --copper-d:#A6552B; --copper-soft:#F2E0D4;
+  --voltage:#F2A900;
+  --teal:#1F8A8A; --blue:#3A6EA5; --blue-soft:#E4ECF5;
+  --green:#2E9E6B; --green-soft:#E2F2EA; --red:#C9483B; --red-soft:#FBE6E3; --amber-soft:#FCEFD2;
+  --line:#E2E6EB; --line-d:#2A3743;
+  --text:#16202A; --muted:#697682; --muted-d:#8FA0AE;
+  --shadow:0 1px 2px rgba(16,30,44,.06),0 6px 22px rgba(16,30,44,.06);
+  --shadow-lg:0 10px 40px rgba(16,30,44,.14);
+  --r:14px; --r-sm:9px;
+  --sans:'Inter',system-ui,sans-serif; --disp:'Space Grotesk',sans-serif; --mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--sans);color:var(--text);background:var(--paper);-webkit-font-smoothing:antialiased;line-height:1.45}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#c4ccd4;border-radius:8px;border:2px solid var(--paper)}
+.app::-webkit-scrollbar-thumb{background:#33424f}
+
+/* ---------- LAYOUT ---------- */
+.app{display:grid;grid-template-columns:262px 1fr;min-height:100vh}
+.side{background:var(--ink);color:#C3CDD6;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.main{min-width:0;display:flex;flex-direction:column}
+
+/* ---------- SIDEBAR ---------- */
+.brand{padding:22px 20px 18px;border-bottom:1px solid var(--line-d);display:flex;gap:12px;align-items:center}
+.logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--copper),var(--copper-d));display:grid;place-items:center;flex-shrink:0;box-shadow:0 0 0 1px rgba(242,169,0,.25),0 6px 16px rgba(194,106,58,.35)}
+.logo svg{width:24px;height:24px}
+.brand-t{font-family:var(--disp);font-weight:700;font-size:15px;color:#fff;letter-spacing:.2px;line-height:1.1}
+.brand-s{font-size:10.5px;color:var(--muted-d);letter-spacing:1.4px;text-transform:uppercase;margin-top:3px}
+.nav{padding:12px 12px 24px;flex:1}
+.nav-group{margin-top:16px}
+.nav-label{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:#5C6B78;padding:0 10px 7px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:9px;font-size:13.5px;font-weight:500;color:#AEBAC4;width:100%;text-align:left;transition:background .15s,color .15s;position:relative}
+.nav-item svg{width:17px;height:17px;flex-shrink:0;opacity:.8}
+.nav-item:hover{background:var(--ink-2);color:#E7EDF2}
+.nav-item.active{background:var(--ink-3);color:#fff}
+.nav-item.active svg{opacity:1;color:var(--voltage)}
+.nav-item.active::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--copper)}
+.nav-badge{margin-left:auto;font-family:var(--mono);font-size:10.5px;background:var(--ink);color:var(--copper);padding:1px 7px;border-radius:20px;font-weight:600}
+.side-foot{padding:14px 18px;border-top:1px solid var(--line-d);display:flex;align-items:center;gap:11px}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3A6EA5,#2B3A47);display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;flex-shrink:0}
+.side-foot .u-n{font-size:12.5px;color:#E7EDF2;font-weight:600}
+.side-foot .u-r{font-size:11px;color:var(--muted-d)}
+
+/* ---------- TOPBAR ---------- */
+.top{background:var(--card);border-bottom:1px solid var(--line);padding:0 28px;height:64px;display:flex;align-items:center;gap:18px;position:sticky;top:0;z-index:30}
+.top-crumb{font-family:var(--disp);font-weight:600;font-size:17px}
+.top-crumb small{display:block;font-family:var(--sans);font-weight:400;font-size:11.5px;color:var(--muted);letter-spacing:.2px}
+.search{margin-left:auto;display:flex;align-items:center;gap:9px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 13px;width:280px;color:var(--muted)}
+.search svg{width:15px;height:15px}
+.search input{border:none;background:none;outline:none;font-size:13px;color:var(--text);width:100%}
+.live{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);font-weight:500;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green-soft);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px var(--green-soft)}50%{box-shadow:0 0 0 6px rgba(46,158,107,.12)}}
+
+/* ---------- VIEW / CONTENT ---------- */
+.scroll{overflow-y:auto;flex:1}
+.view{display:none;padding:28px 28px 56px;max-width:1320px;margin:0 auto;width:100%}
+.view.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.page-head{margin-bottom:22px}
+.page-head h1{font-family:var(--disp);font-size:25px;font-weight:700;letter-spacing:-.4px}
+.page-head p{color:var(--muted);font-size:13.5px;margin-top:5px;max-width:760px}
+.eyebrow{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:var(--copper);font-weight:600;margin-bottom:8px}
+
+/* cards / grid */
+.grid{display:grid;gap:18px}
+.g-4{grid-template-columns:repeat(4,1fr)}
+.g-3{grid-template-columns:repeat(3,1fr)}
+.g-2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card-p{padding:20px}
+.card-h{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.card-h h3{font-family:var(--disp);font-size:14.5px;font-weight:600}
+.card-h .sub{font-size:11.5px;color:var(--muted);margin-left:auto;font-weight:500}
+.card-h .tag{font-size:11px;color:var(--muted);margin-left:auto}
+
+/* KPI */
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--copper)}
+.kpi.blue::after{background:var(--blue)}.kpi.teal::after{background:var(--teal)}.kpi.green::after{background:var(--green)}.kpi.amber::after{background:var(--voltage)}
+.kpi .k-l{font-size:12px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:7px}
+.kpi .k-l svg{width:15px;height:15px;opacity:.6}
+.kpi .k-v{font-family:var(--mono);font-size:28px;font-weight:700;letter-spacing:-1px;margin-top:9px;line-height:1}
+.kpi .k-v small{font-size:14px;color:var(--muted);font-weight:500}
+.kpi .k-d{font-size:11.5px;margin-top:9px;display:flex;align-items:center;gap:5px;font-weight:600}
+.k-d.up{color:var(--green)}.k-d.down{color:var(--red)}
+.k-d .chip{background:var(--paper);color:var(--muted);font-weight:500;padding:1px 7px;border-radius:6px}
+
+/* chart box */
+.chart-wrap{position:relative;height:260px;padding:8px}
+.chart-wrap.sm{height:200px}.chart-wrap.lg{height:320px}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:600;padding:11px 16px;border-bottom:1px solid var(--line);background:#FAFBFC;position:sticky;top:0}
+tbody td{padding:12px 16px;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#FAFBFC}
+.num{font-family:var(--mono);font-weight:500}
+.t-name{font-weight:600}
+.t-sub{font-size:11.5px;color:var(--muted);font-weight:400}
+
+/* badges / pills */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.p-green{background:var(--green-soft);color:#1d7a4f}
+.p-blue{background:var(--blue-soft);color:#2c5680}
+.p-amber{background:var(--amber-soft);color:#9c7405}
+.p-red{background:var(--red-soft);color:#a8392e}
+.p-copper{background:var(--copper-soft);color:var(--copper-d)}
+.p-grey{background:var(--paper);color:var(--muted)}
+.bar-mini{height:6px;border-radius:6px;background:var(--paper);overflow:hidden;min-width:60px}
+.bar-mini > i{display:block;height:100%;border-radius:6px;background:var(--copper)}
+
+/* funnel */
+.funnel{display:flex;flex-direction:column;gap:9px}
+.f-row{display:flex;align-items:center;gap:14px}
+.f-bar{height:38px;border-radius:8px;display:flex;align-items:center;padding:0 14px;color:#fff;font-weight:600;font-size:13px;min-width:90px}
+.f-meta{font-size:12px;color:var(--muted)}
+.f-meta b{color:var(--text);font-family:var(--mono);font-size:13px}
+
+/* flow steps */
+.flow-step{flex:1;min-width:90px;text-align:center;padding:16px 8px;border:1px solid var(--line);border-radius:12px;border-top:3px solid var(--c)}
+.flow-step .fs-n{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--c)}
+.flow-step .fs-l{font-size:12px;color:var(--muted);margin-top:3px}
+.flow-ar{padding:0 12px;color:var(--muted);font-size:20px;font-weight:700;flex-shrink:0}
+@media(max-width:640px){.flow-ar{transform:rotate(90deg);padding:8px 0;width:100%;text-align:center}.flow-step{flex-basis:100%}}
+
+/* list items */
+.li{display:flex;gap:13px;padding:13px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:none}
+.li-ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex-shrink:0;background:var(--copper-soft);color:var(--copper-d)}
+.li-ic svg{width:16px;height:16px}
+.li-b{flex:1;min-width:0}
+.li-t{font-size:13px;font-weight:600}
+.li-s{font-size:12px;color:var(--muted);margin-top:1px}
+.li-x{font-size:11px;color:var(--muted-d);white-space:nowrap}
+
+/* repository tree */
+.tree{font-size:13.5px}
+.tree-node{border-radius:9px;overflow:hidden;border:1px solid var(--line);margin-bottom:10px}
+.tree-head{display:flex;align-items:center;gap:11px;padding:13px 15px;background:#FAFBFC;cursor:pointer;transition:background .15s}
+.tree-head:hover{background:#F2F5F8}
+.tree-head .fld{width:30px;height:30px;border-radius:8px;background:var(--copper-soft);color:var(--copper-d);display:grid;place-items:center;flex-shrink:0}
+.tree-head .fld svg{width:16px;height:16px}
+.tree-head .n{font-weight:600}
+.tree-head .c{margin-left:auto;font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+.tree-head .chev{transition:transform .2s;color:var(--muted)}
+.tree-node.open .chev{transform:rotate(90deg)}
+.tree-body{display:none;padding:6px 15px 13px 56px;background:#fff;flex-wrap:wrap;gap:8px}
+.tree-node.open > .tree-body{display:flex}
+.tree-body > .tree-node{flex:1 1 100%;margin-bottom:6px}
+.tree-node .tree-node{border-color:#ECEFF2}
+.tree-node .tree-node .tree-head{background:#fff}
+.tree-node .tree-node .tree-head:hover{background:#FAFBFC}
+.tree-node .tree-node .tree-body{padding-left:42px}
+.tree-node .tree-node .fld{background:var(--blue-soft);color:#2c5680}
+.leaf{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text);background:var(--paper);padding:6px 12px;border-radius:7px}
+.leaf svg{width:13px;height:13px;color:var(--muted)}
+
+/* pitch / inicio */
+.hero{background:var(--ink);border-radius:18px;padding:40px 42px;color:#fff;position:relative;overflow:hidden;margin-bottom:22px}
+.hero::before{content:"";position:absolute;inset:0;background:
+   radial-gradient(900px 300px at 85% -10%,rgba(242,169,0,.18),transparent 60%),
+   radial-gradient(700px 300px at 10% 120%,rgba(58,110,165,.22),transparent 60%)}
+.grid-bg{position:absolute;inset:0;opacity:.5;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(90deg,transparent,#000 30%,#000)}
+.hero-in{position:relative;max-width:680px}
+.hero .eyebrow{color:var(--voltage)}
+.hero h1{font-family:var(--disp);font-size:33px;line-height:1.12;font-weight:700;letter-spacing:-.6px}
+.hero h1 b{color:var(--copper);font-weight:700}
+.hero p{color:#B9C4CE;font-size:14.5px;margin-top:14px;max-width:600px}
+.hero-stats{display:flex;gap:34px;margin-top:26px;flex-wrap:wrap}
+.hs .v{font-family:var(--mono);font-size:26px;font-weight:700;color:#fff}
+.hs .v .ar{color:var(--green);font-size:16px}
+.hs .l{font-size:11.5px;color:var(--muted-d);margin-top:3px}
+.cta-row{display:flex;gap:11px;margin-top:28px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-size:13.5px;font-weight:600;transition:transform .12s,box-shadow .15s,background .15s}
+.btn svg{width:16px;height:16px}
+.btn-pri{background:var(--copper);color:#fff;box-shadow:0 6px 18px rgba(194,106,58,.4)}
+.btn-pri:hover{transform:translateY(-1px);background:var(--copper-d)}
+.btn-ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.16)}
+.btn-ghost:hover{background:rgba(255,255,255,.14)}
+
+.before-after{display:grid;grid-template-columns:1fr auto 1fr;gap:0;align-items:stretch}
+.ba-col{padding:22px}
+.ba-col h4{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.ba-col.before h4{color:var(--red)}.ba-col.after h4{color:var(--green)}
+.ba-li{display:flex;gap:10px;font-size:13px;padding:8px 0;color:var(--text)}
+.ba-li svg{width:16px;height:16px;flex-shrink:0;margin-top:1px}
+.ba-col.before .ba-li svg{color:var(--red)}.ba-col.after .ba-li svg{color:var(--green)}
+.ba-arrow{display:grid;place-items:center;background:var(--paper);width:54px;color:var(--copper)}
+.ba-arrow svg{width:22px;height:22px}
+
+.feat{display:flex;gap:14px;padding:18px}
+.feat-ic{width:42px;height:42px;border-radius:11px;background:var(--copper-soft);color:var(--copper-d);display:grid;place-items:center;flex-shrink:0}
+.feat-ic svg{width:21px;height:21px}
+.feat h4{font-family:var(--disp);font-size:14.5px;font-weight:600}
+.feat p{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+.clickhint{font-size:11.5px;color:var(--copper-d);font-weight:600;margin-top:9px;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.clickhint svg{width:13px;height:13px}
+
+/* matrix scatter legend */
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+.note{background:var(--amber-soft);border:1px solid #efd99b;border-radius:11px;padding:14px 16px;font-size:13px;color:#7a5a06;display:flex;gap:11px}
+.note svg{width:18px;height:18px;flex-shrink:0;margin-top:1px;color:var(--voltage)}
+.note b{color:#5e4604}
+
+.section-t{font-family:var(--disp);font-size:16px;font-weight:600;margin:26px 0 14px;display:flex;align-items:center;gap:9px}
+.section-t .ln{flex:1;height:1px;background:var(--line)}
+
+.org{display:flex;flex-direction:column;align-items:center;gap:0}
+.org-node{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 20px;text-align:center;box-shadow:var(--shadow);min-width:230px}
+.org-node .r{font-family:var(--disp);font-weight:600;font-size:14px}
+.org-node .d{font-size:11.5px;color:var(--muted);margin-top:3px}
+.org-node.lead{border-color:var(--copper);box-shadow:0 0 0 1px var(--copper-soft),var(--shadow)}
+.org-line{width:2px;height:22px;background:var(--line)}
+
+.gauge-c{text-align:center}
+.gauge-v{font-family:var(--mono);font-size:30px;font-weight:700}
+.gauge-l{font-size:12px;color:var(--muted)}
+
+.flag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+
+@media(max-width:1100px){.g-4{grid-template-columns:repeat(2,1fr)}.g-3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:920px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;z-index:60;width:262px;transform:translateX(-100%);transition:transform .25s;box-shadow:var(--shadow-lg)}
+  .side.open{transform:none}
+  .menu-btn{display:grid!important}
+  .scrim{display:none;position:fixed;inset:0;background:rgba(8,14,20,.45);z-index:55}
+  .scrim.show{display:block}
+}
+@media(max-width:720px){
+  .g-4,.g-3,.g-2{grid-template-columns:1fr}
+  .before-after{grid-template-columns:1fr}.ba-arrow{height:46px;width:auto}.ba-arrow svg{transform:rotate(90deg)}
+  .search{width:auto;flex:1}
+  .hero{padding:28px 22px}.hero h1{font-size:26px}
+  .view{padding:18px 16px 48px}
+}
+.menu-btn{display:none;width:38px;height:38px;border-radius:9px;border:1px solid var(--line);place-items:center;color:var(--text)}
+.menu-btn svg{width:18px;height:18px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side" id="side">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 11-13h-7l1-7z"/></svg>
+      </div>
+      <div>
+        <div class="brand-t">Industrial Supply CM</div>
+        <div class="brand-s">Inteligencia Comercial</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-view="inicio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
+        Inicio · La Propuesta</button>
+
+      <div class="nav-group">
+        <div class="nav-label">Dirección</div>
+        <button class="nav-item" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          Dashboard Gerencial</button>
+        <button class="nav-item" data-view="finanzas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+          Inteligencia Financiera</button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Comercial</div>
+        <button class="nav-item" data-view="crm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.5a3 3 0 0 1 0 6"/><path d="M21 21v-2a4 4 0 0 0-3-3.8"/></svg>
+          CRM Comercial<span class="nav-badge">42</span></button>
+        <button class="nav-item" data-view="cotizaciones">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>
+          Cotizaciones<span class="nav-badge">34</span></button>
+        <button class="nav-item" data-view="backlog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M9 4v16"/></svg>
+          Backlog 2023–2028</button>
+        <button class="nav-item" data-view="negocios">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          Inteligencia de Negocios</button>
+        <button class="nav-item" data-view="licitaciones">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M5 9a2 2 0 0 1-2-2V5h4M19 9a2 2 0 0 0 2-2V5h-4"/></svg>
+          Licitaciones<span class="nav-badge">9</span></button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Conocimiento</div>
+        <button class="nav-item" data-view="marketing">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+          Marketing Técnico</button>
+        <button class="nav-item" data-view="conocimiento">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Gestión del Conocimiento</button>
+        <button class="nav-item" data-view="repositorio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+          Repositorio Corporativo</button>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div class="avatar">DD</div>
+      <div><div class="u-n">Director Desarrollo</div><div class="u-r">Negocios · PMO Comercial</div></div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+    <header class="top">
+      <button class="menu-btn" id="menuBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <div class="top-crumb" id="crumb">Inicio<small id="crumbSub">La propuesta de valor</small></div>
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="Buscar cliente, proyecto, fabricante…"></div>
+      <div class="live"><span class="dot"></span>Datos sincronizados · hoy 09:14</div>
+    </header>
+
+    <div class="scroll" id="scroll">
+<!-- ============ INICIO / PITCH ============ -->
+<section class="view active" id="v-inicio">
+  <div class="hero">
+    <div class="grid-bg"></div>
+    <div class="hero-in">
+      <div class="eyebrow">Plataforma de Desarrollo de Negocios Digital</div>
+      <h1>De vender <b>S/ 17 M</b> por experiencia<br>a gestionar <b>S/ 28 M</b> con inteligencia de negocios.</h1>
+      <p>Una única plataforma en la nube que centraliza la gestión comercial, la inteligencia de mercado, la rentabilidad y el conocimiento de Industrial Supply CM. El objetivo no es solo vender más, sino <b style="color:#fff">vender mejor</b>: con más control, mayor margen y visión estratégica.</p>
+      <div class="hero-stats">
+        <div class="hs"><div class="v">S/28M <span class="ar">▲67%</span></div><div class="l">Proyección de cierre 2026</div></div>
+        <div class="hs"><div class="v">42</div><div class="l">Oportunidades en pipeline</div></div>
+        <div class="hs"><div class="v">6</div><div class="l">Líneas de negocio integradas</div></div>
+        <div class="hs"><div class="v">90</div><div class="l">Días a entrega completa</div></div>
+      </div>
+      <div class="cta-row">
+        <button class="btn btn-pri" onclick="go('dashboard')">Ver la plataforma en vivo
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button class="btn btn-ghost" onclick="go('finanzas')">Explorar la rentabilidad</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g-2" style="align-items:stretch">
+    <div class="card before-after" style="grid-column:1/-1">
+      <div class="ba-col before">
+        <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>Hoy · Gestión por experiencia</h4>
+        <div class="ba-li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg>La información vive en correos, excel, documentos almacenados en diferentes computadoras y en la cabeza de cada persona.</div>
+        <div class="ba-li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg>Las decisiones dependen del seguimiento directo de la gerencia.</div>
+        <div class="ba-li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg>Se prioriza por volumen, sin ver margen real por cliente o fabricante.</div>
+        <div class="ba-li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg>Alta dependencia de personas clave; difícil de escalar.</div>
+      </div>
+      <div class="ba-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="ba-col after">
+        <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 10-12h-6l1-8z"/></svg>Con la plataforma · Gestión inteligente</h4>
+        <div class="ba-li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 6l6 6-6 6"/></svg>Una sola fuente de verdad en la nube, accesible de forma remota.</div>
+        <div class="ba-li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 6l6 6-6 6"/></svg>Pipeline, backlog y conversión visibles para gerencia en tiempo real.</div>
+        <div class="ba-li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 6l6 6-6 6"/></svg>Rentabilidad por línea, fabricante y cliente como criterio de decisión.</div>
+        <div class="ba-li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 6l6 6-6 6"/></svg>Conocimiento documentado: la empresa crece sin depender de individuos.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-t">Los módulos de la plataforma <span class="ln"></span><span class="tag" style="font-size:11.5px;color:var(--muted)">Haz clic para recorrerlos</span></div>
+  <div class="grid g-3">
+    <div class="card feat" onclick="go('dashboard')" style="cursor:pointer">
+      <div class="feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></div>
+      <div><h4>Dashboard Gerencial</h4><p>Ventas, pipeline, margen y mercado en una sola vista para decidir rápido.</p><span class="clickhint">Abrir módulo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+    </div>
+    <div class="card feat" onclick="go('crm')" style="cursor:pointer">
+      <div class="feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg></div>
+      <div><h4>CRM Comercial</h4><p>Clientes, oportunidades y seguimiento estructurado por sector y fabricante.</p><span class="clickhint">Abrir módulo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+    </div>
+    <div class="card feat" onclick="go('finanzas')" style="cursor:pointer">
+      <div class="feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></div>
+      <div><h4>Inteligencia Financiera</h4><p>Punto de equilibrio, rentabilidad y la matriz para decidir qué negocios tomar.</p><span class="clickhint">Abrir módulo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+    </div>
+    <div class="card feat" onclick="go('backlog')" style="cursor:pointer">
+      <div class="feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 4v16"/></svg></div>
+      <div><h4>Backlog 2023–2028</h4><p>Histórico, actual y proyectado para anticipar la carga comercial futura.</p><span class="clickhint">Abrir módulo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+    </div>
+    <div class="card feat" onclick="go('negocios')" style="cursor:pointer">
+      <div class="feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+      <div><h4>Inteligencia de Negocios</h4><p>Proyectos públicos y privados, competidores y prospectiva del mercado.</p><span class="clickhint">Abrir módulo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+    </div>
+    <div class="card feat" onclick="go('repositorio')" style="cursor:pointer">
+      <div class="feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg></div>
+      <div><h4>Repositorio + Conocimiento</h4><p>Estructura documental única y procedimientos que reducen la dependencia.</p><span class="clickhint">Abrir módulo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:20px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><div><b>Esto es una maqueta de demostración.</b> Los datos son simulados para ilustrar cómo se vería y se usaría la plataforma. El alcance, módulos y entregables a 90 días corresponden a la propuesta de implementación de Industrial Supply CM S.A.C.</div></div>
+</section>
+
+<!-- ============ DASHBOARD GERENCIAL ============ -->
+<section class="view" id="v-dashboard">
+  <div class="page-head"><div class="eyebrow">Dirección estratégica</div><h1>Dashboard Gerencial</h1><p>El estado del negocio en una sola pantalla: cuánto se vende, qué viene, cuánto se gana y cómo está el mercado.</p></div>
+
+  <div class="grid g-4">
+    <div class="kpi copper"><div class="k-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 13l3 3 7-8"/></svg>Facturación 2026 (proy.)</div><div class="k-v">S/28.4<small>M</small></div><div class="k-d up">▲ 67% <span class="chip">vs S/17.0M 2025</span></div></div>
+    <div class="kpi blue"><div class="k-l">Pipeline activo</div><div class="k-v">S/41.2<small>M</small></div><div class="k-d up">▲ 12% <span class="chip">42 oportunidades</span></div></div>
+    <div class="kpi teal"><div class="k-l">Tasa de conversión</div><div class="k-v">34<small>%</small></div><div class="k-d up">▲ 6 pts <span class="chip">objetivo 38%</span></div></div>
+    <div class="kpi green"><div class="k-l">Margen bruto prom.</div><div class="k-v">21.8<small>%</small></div><div class="k-d down">▼ 2.2 pts <span class="chip">objetivo 24%</span></div></div>
+  </div>
+
+  <div class="grid g-3" style="margin-top:18px">
+    <div class="card" style="grid-column:span 2">
+      <div class="card-h"><h3>Evolución de facturación</h3><span class="sub">S/ Millones · histórico vs proyectado</span></div>
+      <div class="chart-wrap"><canvas id="ch-rev"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Mezcla por línea</h3><span class="sub">2026</span></div>
+      <div class="chart-wrap"><canvas id="ch-mix"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid g-3" style="margin-top:18px">
+    <div class="card" style="grid-column:span 2">
+      <div class="card-h"><h3>Embudo comercial (pipeline)</h3><span class="sub">de identificación a cierre</span></div>
+      <div class="card-p">
+        <div class="funnel">
+          <div class="f-row"><div class="f-bar" style="background:#3A6EA5;width:100%">Identificación</div><div class="f-meta"><b>S/ 41.2M</b> · 112 op.</div></div>
+          <div class="f-row"><div class="f-bar" style="background:#2F7EA0;width:82%">Calificación</div><div class="f-meta"><b>S/ 28.5M</b> · 61 op.</div></div>
+          <div class="f-row"><div class="f-bar" style="background:#1F8A8A;width:60%">Cotización</div><div class="f-meta"><b>S/ 18.9M</b> · 38 op.</div></div>
+          <div class="f-row"><div class="f-bar" style="background:#C26A3A;width:42%">Negociación</div><div class="f-meta"><b>S/ 11.4M</b> · 19 op.</div></div>
+          <div class="f-row"><div class="f-bar" style="background:#2E9E6B;width:28%">Cierre</div><div class="f-meta"><b>S/ 6.8M</b> · 11 op.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Mercado</h3><span class="sub">proyectos YTD</span></div>
+      <div class="card-p">
+        <div class="chart-wrap sm" style="height:150px"><canvas id="ch-winloss"></canvas></div>
+        <div style="display:flex;justify-content:space-around;text-align:center;margin-top:8px">
+          <div><div class="num" style="font-size:20px;color:var(--green)">38</div><div class="t-sub">Ganados</div></div>
+          <div><div class="num" style="font-size:20px;color:var(--red)">21</div><div class="t-sub">Perdidos</div></div>
+          <div><div class="num" style="font-size:20px;color:var(--muted)">112</div><div class="t-sub">Identificados</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g-3" style="margin-top:18px">
+    <div class="card"><div class="card-h"><h3>Salud financiera</h3></div><div class="card-p" style="display:flex;flex-direction:column;gap:16px">
+        <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px"><span>Margen bruto</span><b class="num">21.8%</b></div><div class="bar-mini"><i style="width:73%"></i></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px"><span>Margen neto</span><b class="num">9.4%</b></div><div class="bar-mini"><i style="width:47%;background:var(--blue)"></i></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px"><span>Avance vs punto de equilibrio</span><b class="num" style="color:var(--green)">168%</b></div><div class="bar-mini"><i style="width:100%;background:var(--green)"></i></div></div>
+        <div class="t-sub" style="margin-top:2px">Facturación mínima mensual para cubrir costos: <b class="num" style="color:var(--text)">S/ 1.42M</b></div>
+    </div></div>
+    <div class="card" style="grid-column:span 2"><div class="card-h"><h3>Top oportunidades en juego</h3><span class="sub">por monto y probabilidad</span></div>
+      <table><thead><tr><th>Proyecto</th><th>Cliente</th><th>Fabricante</th><th style="text-align:right">Monto</th><th>Prob.</th><th>Estado</th></tr></thead><tbody>
+        <tr><td class="t-name">Planta fotovoltaica 8 MW</td><td>Statkraft Perú</td><td>Jinko · Sungrow</td><td class="num" style="text-align:right">S/ 5.20M</td><td class="num">35%</td><td><span class="pill p-amber">Cotización</span></td></tr>
+        <tr><td class="t-name">Transformadores potencia LT 138 kV</td><td>Red de Energía del Perú</td><td>Siemens</td><td class="num" style="text-align:right">S/ 4.60M</td><td class="num">65%</td><td><span class="pill p-copper">Negociación</span></td></tr>
+        <tr><td class="t-name">Ampliación SE Carabayllo 220 kV</td><td>Enel Distribución Perú</td><td>ABB</td><td class="num" style="text-align:right">S/ 3.80M</td><td class="num">70%</td><td><span class="pill p-copper">Negociación</span></td></tr>
+        <tr><td class="t-name">Equipos de patio SE minera</td><td>Las Bambas</td><td>S&C Electric</td><td class="num" style="text-align:right">S/ 2.80M</td><td class="num">60%</td><td><span class="pill p-amber">Cotización</span></td></tr>
+        <tr><td class="t-name">Celdas MT planta concentradora</td><td>Antamina</td><td>Ormazabal</td><td class="num" style="text-align:right">S/ 2.10M</td><td class="num">55%</td><td><span class="pill p-amber">Cotización</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</section>
+<!-- ============ CRM COMERCIAL ============ -->
+<section class="view" id="v-crm">
+  <div class="page-head"><div class="eyebrow">Comercial</div><h1>CRM Comercial</h1><p>Toda la relación con el cliente en un solo lugar: datos, oportunidades y seguimiento. Clasificado por tipo de cliente y fabricante para no perder ningún negocio.</p></div>
+
+  <div class="grid g-4">
+    <div class="kpi copper"><div class="k-l">Clientes activos</div><div class="k-v">86</div><div class="k-d up">▲ 9 nuevos <span class="chip">este trimestre</span></div></div>
+    <div class="kpi blue"><div class="k-l">Oportunidades abiertas</div><div class="k-v">42</div><div class="k-d"><span class="chip">S/ 41.2M en juego</span></div></div>
+    <div class="kpi teal"><div class="k-l">Seguimientos vencidos</div><div class="k-v">7</div><div class="k-d down">▲ requieren acción</div></div>
+    <div class="kpi green"><div class="k-l">Tiempo prom. de cierre</div><div class="k-v">48<small>días</small></div><div class="k-d up">▼ 11 días <span class="chip">vs 2025</span></div></div>
+  </div>
+
+  <div class="grid g-3" style="margin-top:18px">
+    <div class="card" style="grid-column:span 2"><div class="card-h"><h3>Cartera de clientes</h3><span class="sub">clasificada por tipo y sector</span></div>
+      <table><thead><tr><th>Cliente</th><th>Tipo</th><th>Sector</th><th>Oport.</th><th style="text-align:right">Valor cartera</th><th>Últ. contacto</th></tr></thead><tbody>
+        <tr><td class="t-name">Enel Distribución Perú</td><td><span class="pill p-blue">Distribuidora</span></td><td>Distribución</td><td class="num">6</td><td class="num" style="text-align:right">S/ 8.4M</td><td class="t-sub">Hace 2 días</td></tr>
+        <tr><td class="t-name">Red de Energía del Perú</td><td><span class="pill p-copper">Transmisora</span></td><td>Transmisión</td><td class="num">5</td><td class="num" style="text-align:right">S/ 7.1M</td><td class="t-sub">Ayer</td></tr>
+        <tr><td class="t-name">Antamina</td><td><span class="pill p-amber">Minera</span></td><td>Minería</td><td class="num">4</td><td class="num" style="text-align:right">S/ 5.6M</td><td class="t-sub">Hoy</td></tr>
+        <tr><td class="t-name">Las Bambas</td><td><span class="pill p-amber">Minera</span></td><td>Minería</td><td class="num">3</td><td class="num" style="text-align:right">S/ 4.9M</td><td class="t-sub">Hace 4 días</td></tr>
+        <tr><td class="t-name">Statkraft Perú</td><td><span class="pill p-green">Generadora</span></td><td>Renovables</td><td class="num">3</td><td class="num" style="text-align:right">S/ 6.2M</td><td class="t-sub">Hace 3 días</td></tr>
+        <tr><td class="t-name">Cosapi</td><td><span class="pill p-grey">EPC / Contratista</span></td><td>Construcción</td><td class="num">4</td><td class="num" style="text-align:right">S/ 3.8M</td><td class="t-sub">Hace 1 día</td></tr>
+        <tr><td class="t-name">Engie Energía Perú</td><td><span class="pill p-green">Generadora</span></td><td>Generación</td><td class="num">3</td><td class="num" style="text-align:right">S/ 4.1M</td><td class="t-sub">Hace 6 días</td></tr>
+        <tr><td class="t-name">Luz del Sur</td><td><span class="pill p-blue">Distribuidora</span></td><td>Distribución</td><td class="num">2</td><td class="num" style="text-align:right">S/ 2.9M</td><td class="t-sub">Hace 8 días</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card"><div class="card-h"><h3>Cartera por tipo de cliente</h3></div><div class="chart-wrap" style="height:300px"><canvas id="ch-clientes"></canvas></div></div>
+  </div>
+
+  <div class="grid g-3" style="margin-top:18px">
+    <div class="card" style="grid-column:span 2"><div class="card-h"><h3>Oportunidades · pipeline</h3><span class="sub">proyecto · cliente · fabricante · monto · prob. · estado</span></div>
+      <table><thead><tr><th>Oportunidad</th><th>Fabricante</th><th style="text-align:right">Monto</th><th>Prob.</th><th>Estado</th></tr></thead><tbody>
+        <tr><td><div class="t-name">Ampliación SE Carabayllo 220 kV</div><div class="t-sub">Enel Distribución Perú</div></td><td>ABB</td><td class="num" style="text-align:right">S/ 3.80M</td><td><div class="bar-mini" style="width:70px"><i style="width:70%"></i></div><span class="t-sub">70%</span></td><td><span class="pill p-copper">Negociación</span></td></tr>
+        <tr><td><div class="t-name">Transformadores potencia LT 138 kV</div><div class="t-sub">Red de Energía del Perú</div></td><td>Siemens</td><td class="num" style="text-align:right">S/ 4.60M</td><td><div class="bar-mini" style="width:70px"><i style="width:65%"></i></div><span class="t-sub">65%</span></td><td><span class="pill p-copper">Negociación</span></td></tr>
+        <tr><td><div class="t-name">Equipos de patio SE minera</div><div class="t-sub">Las Bambas</div></td><td>S&C Electric</td><td class="num" style="text-align:right">S/ 2.80M</td><td><div class="bar-mini" style="width:70px"><i style="width:60%"></i></div><span class="t-sub">60%</span></td><td><span class="pill p-amber">Cotización</span></td></tr>
+        <tr><td><div class="t-name">Celdas MT planta concentradora</div><div class="t-sub">Antamina</div></td><td>Ormazabal</td><td class="num" style="text-align:right">S/ 2.10M</td><td><div class="bar-mini" style="width:70px"><i style="width:55%"></i></div><span class="t-sub">55%</span></td><td><span class="pill p-amber">Cotización</span></td></tr>
+        <tr><td><div class="t-name">Reclosers red rural Junín</div><div class="t-sub">Electrocentro</div></td><td>Tavrida</td><td class="num" style="text-align:right">S/ 0.90M</td><td><div class="bar-mini" style="width:70px"><i style="width:40%;background:var(--blue)"></i></div><span class="t-sub">40%</span></td><td><span class="pill p-blue">Calificación</span></td></tr>
+        <tr><td><div class="t-name">Planta fotovoltaica 8 MW</div><div class="t-sub">Statkraft Perú</div></td><td>Jinko · Sungrow</td><td class="num" style="text-align:right">S/ 5.20M</td><td><div class="bar-mini" style="width:70px"><i style="width:35%;background:var(--blue)"></i></div><span class="t-sub">35%</span></td><td><span class="pill p-amber">Cotización</span></td></tr>
+      </tbody></table>
+    </div>
+    <div class="card"><div class="card-h"><h3>Próximas acciones</h3><span class="sub">seguimiento</span></div><div class="card-p">
+      <div class="li"><div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div><div class="li-b"><div class="li-t">Llamada técnica · Antamina</div><div class="li-s">Confirmar especificación de celdas MT</div></div><div class="li-x" style="color:var(--red)">Hoy 15:00</div></div>
+      <div class="li"><div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg></div><div class="li-b"><div class="li-t">Reunión comercial · Engie</div><div class="li-s">Revisión de alcance generación</div></div><div class="li-x">Mañana</div></div>
+      <div class="li"><div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div><div class="li-b"><div class="li-t">Envío de cotización · Statkraft</div><div class="li-s">Propuesta fotovoltaica 8 MW</div></div><div class="li-x" style="color:var(--copper-d)">Vence 2 días</div></div>
+      <div class="li"><div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div class="li-b"><div class="li-t">Visita a planta · Cosapi</div><div class="li-s">Levantamiento técnico de patio</div></div><div class="li-x">Viernes</div></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ============ COTIZACIONES ============ -->
+<section class="view" id="v-cotizaciones">
+  <div class="page-head"><div class="eyebrow">Comercial · Cotizaciones</div><h1>Módulo de Cotizaciones</h1><p>Centraliza la emisión, el seguimiento y la conversión de cotizaciones en órdenes de compra. Cada cotización queda ligada a su oportunidad, cliente y fabricante, con su margen visible.</p></div>
+
+  <div class="grid g-4">
+    <div class="kpi copper"><div class="k-l">Emitidas este mes</div><div class="k-v">34</div><div class="k-d up">▲ 8 <span class="chip">vs mes anterior</span></div></div>
+    <div class="kpi blue"><div class="k-l">Monto cotizado (mes)</div><div class="k-v">S/6.8<small>M</small></div><div class="k-d"><span class="chip">42 oportunidades</span></div></div>
+    <div class="kpi green"><div class="k-l">Tasa de aceptación</div><div class="k-v">38<small>%</small></div><div class="k-d up">▲ 5 pts <span class="chip">convierten a OC</span></div></div>
+    <div class="kpi teal"><div class="k-l">Tiempo prom. de respuesta</div><div class="k-v">2.4<small>días</small></div><div class="k-d up">▼ 0.6 <span class="chip">objetivo 2 días</span></div></div>
+  </div>
+
+  <div class="card" style="margin-top:18px"><div class="card-h"><h3>Flujo de la cotización</h3><span class="sub">de la emisión a la orden de compra</span></div><div class="card-p">
+    <div style="display:flex;align-items:center;gap:0;flex-wrap:wrap">
+      <div class="flow-step" style="--c:#3A6EA5"><div class="fs-n">34</div><div class="fs-l">Enviadas</div></div>
+      <div class="flow-ar">→</div>
+      <div class="flow-step" style="--c:#1F8A8A"><div class="fs-n">19</div><div class="fs-l">En revisión</div></div>
+      <div class="flow-ar">→</div>
+      <div class="flow-step" style="--c:#2E9E6B"><div class="fs-n">13</div><div class="fs-l">Aprobadas</div></div>
+      <div class="flow-ar">→</div>
+      <div class="flow-step" style="--c:#C26A3A"><div class="fs-n">11</div><div class="fs-l">Orden de compra</div></div>
+    </div>
+  </div></div>
+
+  <div class="grid g-3" style="margin-top:18px">
+    <div class="card" style="grid-column:span 2"><div class="card-h"><h3>Cotizado vs. aprobado</h3><span class="sub">S/ M · últimos 6 meses</span></div><div class="chart-wrap"><canvas id="ch-cotiz"></canvas></div></div>
+    <div class="card"><div class="card-h"><h3>Cotizaciones por estado</h3></div><div class="card-p" style="display:flex;flex-direction:column;gap:13px">
+      <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><span><span class="pill p-grey">Borrador</span></span><b class="num">4</b></div><div class="bar-mini"><i style="width:12%;background:#9AA6B0"></i></div></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><span><span class="pill p-blue">Enviada</span></span><b class="num">15</b></div><div class="bar-mini"><i style="width:44%;background:var(--blue)"></i></div></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><span><span class="pill p-amber">En revisión</span></span><b class="num">19</b></div><div class="bar-mini"><i style="width:56%;background:var(--voltage)"></i></div></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><span><span class="pill p-green">Aprobada</span></span><b class="num">13</b></div><div class="bar-mini"><i style="width:38%;background:var(--green)"></i></div></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><span><span class="pill p-red">Rechazada</span></span><b class="num">6</b></div><div class="bar-mini"><i style="width:18%;background:var(--red)"></i></div></div>
+    </div></div>
+  </div>
+
+  <div class="card" style="margin-top:18px"><div class="card-h"><h3>Cotizaciones recientes</h3><span class="sub">N° · cliente · proyecto · fabricante · monto · margen · estado</span></div>
+    <table><thead><tr><th>N°</th><th>Cliente / Proyecto</th><th>Fabricante</th><th style="text-align:right">Monto</th><th>Margen</th><th>Estado</th></tr></thead><tbody>
+      <tr><td class="num">COT-2026-0142</td><td><div class="t-name">Antamina</div><div class="t-sub">Celdas MT planta concentradora</div></td><td>Ormazabal</td><td class="num" style="text-align:right">S/ 2.10M</td><td class="num">26%</td><td><span class="pill p-amber">En revisión</span></td></tr>
+      <tr><td class="num">COT-2026-0141</td><td><div class="t-name">Enel Distribución</div><div class="t-sub">Ampliación SE Carabayllo 220 kV</div></td><td>ABB</td><td class="num" style="text-align:right">S/ 3.80M</td><td class="num">17%</td><td><span class="pill p-copper">Aprobada → OC</span></td></tr>
+      <tr><td class="num">COT-2026-0138</td><td><div class="t-name">Statkraft Perú</div><div class="t-sub">Planta fotovoltaica 8 MW</div></td><td>Jinko · Sungrow</td><td class="num" style="text-align:right">S/ 5.20M</td><td class="num">12%</td><td><span class="pill p-blue">Enviada</span></td></tr>
+      <tr><td class="num">COT-2026-0135</td><td><div class="t-name">Las Bambas</div><div class="t-sub">Equipos de patio SE minera</div></td><td>S&C Electric</td><td class="num" style="text-align:right">S/ 2.80M</td><td class="num">19%</td><td><span class="pill p-amber">En revisión</span></td></tr>
+      <tr><td class="num">COT-2026-0131</td><td><div class="t-name">Red de Energía del Perú</div><div class="t-sub">Transformadores LT 138 kV</div></td><td>Siemens</td><td class="num" style="text-align:right">S/ 4.60M</td><td class="num">19%</td><td><span class="pill p-copper">Aprobada → OC</span></td></tr>
+      <tr><td class="num">COT-2026-0129</td><td><div class="t-name">Electrocentro</div><div class="t-sub">Reclosers red rural Junín</div></td><td>Tavrida</td><td class="num" style="text-align:right">S/ 0.90M</td><td class="num">31%</td><td><span class="pill p-red">Rechazada</span></td></tr>
+      <tr><td class="num">COT-2026-0124</td><td><div class="t-name">Cosapi</div><div class="t-sub">Celdas MT · EPC</div></td><td>Ormazabal</td><td class="num" style="text-align:right">S/ 1.60M</td><td class="num">23%</td><td><span class="pill p-grey">Borrador</span></td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="card" style="margin-top:18px"><div class="card-h"><h3>Órdenes de compra generadas</h3><span class="sub">cotizaciones aprobadas convertidas en OC</span></div>
+    <table><thead><tr><th>N° OC</th><th>Origen (cotización)</th><th>Cliente</th><th style="text-align:right">Monto</th><th>Estado</th></tr></thead><tbody>
+      <tr><td class="num">OC-2026-0087</td><td class="t-sub">COT-2026-0141</td><td>Enel Distribución</td><td class="num" style="text-align:right">S/ 3.80M</td><td><span class="pill p-green">En proceso</span></td></tr>
+      <tr><td class="num">OC-2026-0085</td><td class="t-sub">COT-2026-0131</td><td>Red de Energía del Perú</td><td class="num" style="text-align:right">S/ 4.60M</td><td><span class="pill p-amber">Por confirmar</span></td></tr>
+      <tr><td class="num">OC-2026-0079</td><td class="t-sub">COT-2026-0110</td><td>Aceros Arequipa</td><td class="num" style="text-align:right">S/ 2.10M</td><td><span class="pill p-green">Recibida</span></td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- ============ BACKLOG ============ -->
+<section class="view" id="v-backlog">
+  <div class="page-head"><div class="eyebrow">Comercial · Planeamiento</div><h1>Backlog Comercial 2023 – 2028</h1><p>La carga comercial histórica, actual y proyectada en un mismo lugar. Permite anticipar capacidad, recursos y metas por línea de negocio.</p></div>
+
+  <div class="grid g-4">
+    <div class="kpi copper"><div class="k-l">Backlog histórico (2023–25)</div><div class="k-v">S/47.0<small>M</small></div><div class="k-d"><span class="chip">ejecutado</span></div></div>
+    <div class="kpi green"><div class="k-l">Asegurado 2026</div><div class="k-v">S/19.6<small>M</small></div><div class="k-d up">▲ 69% del objetivo</div></div>
+    <div class="kpi blue"><div class="k-l">Proyectado 2027</div><div class="k-v">S/36.0<small>M</small></div><div class="k-d up">▲ 27%</div></div>
+    <div class="kpi amber"><div class="k-l">Proyectado 2028</div><div class="k-v">S/44.0<small>M</small></div><div class="k-d up">▲ 22%</div></div>
+  </div>
+
+  <div class="card" style="margin-top:18px"><div class="card-h"><h3>Backlog por año y línea de negocio</h3><span class="sub">S/ M · histórico → actual → proyectado</span></div><div class="chart-wrap lg"><canvas id="ch-backlog"></canvas></div></div>
+
+  <div class="card" style="margin-top:18px"><div class="card-h"><h3>Detalle del backlog</h3><span class="sub">variables: proyecto · cliente · fabricante · monto · prob. · estado · competidores</span></div>
+    <table><thead><tr><th>Año</th><th>Proyecto</th><th>Cliente</th><th>Línea / Fabricante</th><th style="text-align:right">Monto</th><th>Prob.</th><th>Estado</th></tr></thead><tbody>
+      <tr><td><span class="pill p-grey">2025</span></td><td class="t-name">SE Compactación industrial</td><td>Aceros Arequipa</td><td>Celdas MT · Ormazabal</td><td class="num" style="text-align:right">S/ 1.90M</td><td class="num">100%</td><td><span class="pill p-green">Ejecutado</span></td></tr>
+      <tr><td><span class="pill p-grey">2025</span></td><td class="t-name">Reclosers ruta rural</td><td>Hidrandina</td><td>Reclosers · Tavrida</td><td class="num" style="text-align:right">S/ 1.10M</td><td class="num">100%</td><td><span class="pill p-green">Ejecutado</span></td></tr>
+      <tr><td><span class="pill p-copper">2026</span></td><td class="t-name">Ampliación SE Carabayllo 220 kV</td><td>Enel Distribución</td><td>Equipos patio · ABB</td><td class="num" style="text-align:right">S/ 3.80M</td><td class="num">70%</td><td><span class="pill p-copper">En negociación</span></td></tr>
+      <tr><td><span class="pill p-copper">2026</span></td><td class="t-name">Transformadores LT 138 kV</td><td>Red de Energía del Perú</td><td>Transformadores · Siemens</td><td class="num" style="text-align:right">S/ 4.60M</td><td class="num">65%</td><td><span class="pill p-copper">En negociación</span></td></tr>
+      <tr><td><span class="pill p-blue">2027</span></td><td class="t-name">Subestación móvil minera</td><td>Cerro Verde</td><td>Equipos patio · S&C</td><td class="num" style="text-align:right">S/ 6.40M</td><td class="num">30%</td><td><span class="pill p-blue">Prospecto</span></td></tr>
+      <tr><td><span class="pill p-blue">2027</span></td><td class="t-name">Parque solar fase II</td><td>Statkraft Perú</td><td>Fotovoltaicos · Jinko</td><td class="num" style="text-align:right">S/ 8.20M</td><td class="num">25%</td><td><span class="pill p-blue">Prospecto</span></td></tr>
+      <tr><td><span class="pill p-grey">2028</span></td><td class="t-name">Plan de electrificación regional</td><td>MINEM / EPC</td><td>Multilínea</td><td class="num" style="text-align:right">S/ 11.0M</td><td class="num">15%</td><td><span class="pill p-grey">Identificado</span></td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- ============ INTELIGENCIA DE NEGOCIOS ============ -->
+<section class="view" id="v-negocios">
+  <div class="page-head"><div class="eyebrow">Comercial · Inteligencia</div><h1>Inteligencia de Negocios</h1><p>Identificar proyectos antes que la competencia, conocer a fondo a los competidores y anticipar las inversiones del mercado eléctrico y minero.</p></div>
+
+  <div class="grid g-3">
+    <div class="card" style="grid-column:span 2"><div class="card-h"><h3>Proyectos identificados por sector</h3><span class="sub">públicos y privados · S/ M en oportunidad</span></div><div class="chart-wrap"><canvas id="ch-sector"></canvas></div></div>
+    <div class="card"><div class="card-h"><h3>Origen de proyectos</h3></div><div class="chart-wrap"><canvas id="ch-origen"></canvas></div></div>
+  </div>
+
+  <div class="grid g-2" style="margin-top:18px">
+    <div class="card"><div class="card-h"><h3>Análisis competitivo</h3><span class="sub">win-rate frente a cada competidor</span></div>
+      <table><thead><tr><th>Competidor</th><th>Fortaleza</th><th>Debilidad</th><th>Win-rate</th></tr></thead><tbody>
+        <tr><td class="t-name">Tecsur</td><td class="t-sub">Servicio en campo</td><td class="t-sub">Precio alto</td><td><span class="pill p-green">58%</span></td></tr>
+        <tr><td class="t-name">Delcrosa</td><td class="t-sub">Fabricación local</td><td class="t-sub">Tiempos largos</td><td><span class="pill p-amber">45%</span></td></tr>
+        <tr><td class="t-name">Promelsa</td><td class="t-sub">Stock amplio</td><td class="t-sub">Poco soporte técnico</td><td><span class="pill p-green">62%</span></td></tr>
+        <tr><td class="t-name">JE Berssa</td><td class="t-sub">Relaciones mineras</td><td class="t-sub">Cartera limitada</td><td><span class="pill p-red">38%</span></td></tr>
+        <tr><td class="t-name">Distribución directa fabricante</td><td class="t-sub">Precio de fábrica</td><td class="t-sub">Sin integración local</td><td><span class="pill p-amber">44%</span></td></tr>
+      </tbody></table>
+    </div>
+    <div class="card"><div class="card-h"><h3>Licitaciones y proyectos en radar</h3><span class="sub">prospectiva comercial</span></div><div class="card-p">
+      <div class="li"><div class="li-ic" style="background:var(--amber-soft);color:#9c7405"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg></div><div class="li-b"><div class="li-t">Licitación SE 220 kV · COES</div><div class="li-s">Público · estimado S/ 9.5M · cierre Q3</div></div><span class="pill p-amber">Preparar</span></div>
+      <div class="li"><div class="li-ic" style="background:var(--blue-soft);color:#2c5680"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 13l4-4 3 3 5-6"/></svg></div><div class="li-b"><div class="li-t">Expansión planta · Antamina</div><div class="li-s">Privado · CAPEX anunciado US$ 1.6B</div></div><span class="pill p-blue">Monitorear</span></div>
+      <div class="li"><div class="li-ic" style="background:var(--green-soft);color:#1d7a4f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div><div class="li-b"><div class="li-t">Plan de renovables al 2030</div><div class="li-s">Sector · cartera de parques solares</div></div><span class="pill p-green">Oportunidad</span></div>
+      <div class="li"><div class="li-ic" style="background:var(--copper-soft);color:var(--copper-d)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4 8 4v14M9 21v-6h6v6"/></svg></div><div class="li-b"><div class="li-t">Reforzamiento red distribución</div><div class="li-s">Enel · plan de inversión 2026–2028</div></div><span class="pill p-copper">En curso</span></div>
+    </div></div>
+  </div>
+</section>
+<!-- ============ LICITACIONES ============ -->
+<section class="view" id="v-licitaciones">
+  <div class="page-head"><div class="eyebrow">Comercial · Licitaciones</div><h1>Módulo de Licitaciones</h1><p>Detectar, evaluar y dar seguimiento a licitaciones públicas y privadas con un proceso claro de decisión Go / No&nbsp;Go, desde la detección hasta la conformidad del contrato.</p></div>
+
+  <div class="grid g-4">
+    <div class="kpi copper"><div class="k-l">Detectadas (activas)</div><div class="k-v">9</div><div class="k-d up">▲ 3 esta semana</div></div>
+    <div class="kpi blue"><div class="k-l">En oferta</div><div class="k-v">4</div><div class="k-d"><span class="chip">S/ 18.3M en juego</span></div></div>
+    <div class="kpi green"><div class="k-l">Tasa de adjudicación</div><div class="k-v">41<small>%</small></div><div class="k-d up">▲ 7 pts vs 2025</div></div>
+    <div class="kpi amber"><div class="k-l">Por decidir Go / No Go</div><div class="k-v">2</div><div class="k-d down">▲ requieren análisis</div></div>
+  </div>
+
+  <div class="grid g-3" style="margin-top:18px">
+    <div class="card"><div class="card-h"><h3>Oportunidades detectadas</h3><span class="sub">públicas y privadas</span></div><div class="card-p">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px"><span class="pill p-blue">Públicas</span><span class="t-sub">vía SEACE</span></div>
+      <div class="li"><div class="li-ic" style="background:var(--blue-soft);color:#2c5680"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4 8 4v14M9 21v-6h6v6"/></svg></div><div class="li-b"><div class="li-t">SE 220 kV · entidad pública</div><div class="li-s">SEACE · estimado S/ 9.5M</div></div><span class="pill p-amber">Análisis</span></div>
+      <div style="display:flex;align-items:center;gap:9px;margin:16px 0 10px"><span class="pill p-copper">Privadas</span><span class="t-sub">EPC · mineras · industriales</span></div>
+      <div class="li"><div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 18-5v12L3 14z"/></svg></div><div class="li-b"><div class="li-t">Suministro patio · minera</div><div class="li-s">Privada · Las Bambas · S/ 2.8M</div></div><span class="pill p-green">Oferta</span></div>
+      <div class="li"><div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4 8 4v14"/></svg></div><div class="li-b"><div class="li-t">Celdas MT · EPC</div><div class="li-s">Privada · Cosapi · S/ 1.6M</div></div><span class="pill p-amber">Go / No Go</span></div>
+      <div class="li"><div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg></div><div class="li-b"><div class="li-t">Transformadores · industrial</div><div class="li-s">Privada · Aceros Arequipa · S/ 2.1M</div></div><span class="pill p-green">Oferta</span></div>
+    </div></div>
+
+    <div class="card" style="grid-column:span 2"><div class="card-h"><h3>Pipeline de licitaciones</h3><span class="sub">de la detección a la conformidad</span></div><div class="card-p">
+      <div id="licPipeline" style="display:flex;flex-direction:column;gap:9px"></div>
+    </div></div>
+  </div>
+
+  <div class="card" style="margin-top:18px"><div class="card-h"><h3>Historial de licitaciones</h3><span class="sub">resultados acumulados</span></div>
+    <div class="grid g-4" style="padding:18px;gap:14px">
+      <div style="text-align:center;padding:14px;border:1px solid var(--line);border-radius:11px"><div class="num" style="font-size:26px;color:var(--green)">23</div><div class="t-sub">Ganadas</div></div>
+      <div style="text-align:center;padding:14px;border:1px solid var(--line);border-radius:11px"><div class="num" style="font-size:26px;color:var(--red)">18</div><div class="t-sub">Perdidas</div></div>
+      <div style="text-align:center;padding:14px;border:1px solid var(--line);border-radius:11px"><div class="num" style="font-size:26px;color:var(--muted)">5</div><div class="t-sub">Desiertas</div></div>
+      <div style="text-align:center;padding:14px;border:1px solid var(--line);border-radius:11px"><div class="num" style="font-size:26px;color:var(--muted)">3</div><div class="t-sub">Nulas</div></div>
+    </div>
+    <table><thead><tr><th>Licitación</th><th>Cliente / Entidad</th><th>Tipo</th><th style="text-align:right">Monto</th><th>Resultado</th></tr></thead><tbody>
+      <tr><td class="t-name">Suministro celdas MT 2025</td><td>Hidrandina</td><td><span class="pill p-blue">Pública</span></td><td class="num" style="text-align:right">S/ 1.10M</td><td><span class="pill p-green">Contratada</span></td></tr>
+      <tr><td class="t-name">Equipos de patio SE minera</td><td>Cerro Verde</td><td><span class="pill p-copper">Privada</span></td><td class="num" style="text-align:right">S/ 2.40M</td><td><span class="pill p-green">Ganada</span></td></tr>
+      <tr><td class="t-name">Transformadores distribución</td><td>Electrocentro</td><td><span class="pill p-blue">Pública</span></td><td class="num" style="text-align:right">S/ 1.80M</td><td><span class="pill p-red">Perdida</span></td></tr>
+      <tr><td class="t-name">Reclosers red rural</td><td>Gobierno regional</td><td><span class="pill p-blue">Pública</span></td><td class="num" style="text-align:right">S/ 0.90M</td><td><span class="pill p-grey">Desierta</span></td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- ============ INTELIGENCIA FINANCIERA ============ -->
+<section class="view" id="v-finanzas">
+  <div class="page-head"><div class="eyebrow">Dirección · Rentabilidad</div><h1>Inteligencia Financiera y Rentabilidad</h1><p>El corazón de la plataforma: tomar decisiones por rentabilidad y no solo por volumen. Saber qué líneas, fabricantes y clientes realmente dejan margen, y cuándo conviene decir que no.</p></div>
+
+  <div class="grid g-4">
+    <div class="kpi green"><div class="k-l">Punto de equilibrio mensual</div><div class="k-v">S/1.42<small>M</small></div><div class="k-d up">▲ cubierto al 168%</div></div>
+    <div class="kpi copper"><div class="k-l">Margen mínimo aceptable</div><div class="k-v">18<small>%</small></div><div class="k-d"><span class="chip">regla de decisión</span></div></div>
+    <div class="kpi blue"><div class="k-l">Costos fijos / mes</div><div class="k-v">S/310<small>K</small></div><div class="k-d"><span class="chip">planilla, alquiler, software</span></div></div>
+    <div class="kpi teal"><div class="k-l">Margen contribución prom.</div><div class="k-v">21.8<small>%</small></div><div class="k-d down">▼ vs objetivo 24%</div></div>
+  </div>
+
+  <div class="grid g-3" style="margin-top:18px">
+    <div class="card" style="grid-column:span 2"><div class="card-h"><h3>Punto de equilibrio</h3><span class="sub">ingresos vs costos totales · S/ M acumulado</span></div><div class="chart-wrap"><canvas id="ch-equilibrio"></canvas></div></div>
+    <div class="card"><div class="card-h"><h3>Estructura de costos</h3></div><div class="chart-wrap"><canvas id="ch-costos"></canvas></div></div>
+  </div>
+
+  <div class="card" style="margin-top:18px"><div class="card-h"><h3>Rentabilidad por línea de negocio</h3><span class="sub">margen de contribución %</span></div><div class="chart-wrap"><canvas id="ch-rentlinea"></canvas></div></div>
+
+  <div class="grid g-2" style="margin-top:18px">
+    <div class="card"><div class="card-h"><h3>Rentabilidad por fabricante</h3><span class="sub">margen · riesgo · garantías</span></div>
+      <table><thead><tr><th>Fabricante</th><th>Línea</th><th>Margen</th><th>Riesgo</th><th>Decisión</th></tr></thead><tbody>
+        <tr><td class="t-name">Ormazabal</td><td class="t-sub">Celdas MT</td><td class="num">26%</td><td><span class="pill p-green">Bajo</span></td><td><span class="pill p-green">Priorizar</span></td></tr>
+        <tr><td class="t-name">Siemens</td><td class="t-sub">Transformadores</td><td class="num">19%</td><td><span class="pill p-green">Bajo</span></td><td><span class="pill p-blue">Mantener</span></td></tr>
+        <tr><td class="t-name">ABB</td><td class="t-sub">Equipos de patio</td><td class="num">17%</td><td><span class="pill p-amber">Medio</span></td><td><span class="pill p-blue">Mantener</span></td></tr>
+        <tr><td class="t-name">Tavrida</td><td class="t-sub">Reclosers</td><td class="num">31%</td><td><span class="pill p-green">Bajo</span></td><td><span class="pill p-green">Priorizar</span></td></tr>
+        <tr><td class="t-name">Jinko · Sungrow</td><td class="t-sub">Fotovoltaicos</td><td class="num">12%</td><td><span class="pill p-red">Alto</span></td><td><span class="pill p-amber">Evaluar</span></td></tr>
+      </tbody></table>
+    </div>
+    <div class="card"><div class="card-h"><h3>Rentabilidad por cliente</h3><span class="sub">clasificación estratégica</span></div>
+      <table><thead><tr><th>Cliente</th><th style="text-align:right">Volumen</th><th>Margen</th><th>Clasificación</th></tr></thead><tbody>
+        <tr><td class="t-name">Antamina</td><td class="num" style="text-align:right">S/ 5.6M</td><td class="num">24%</td><td><span class="pill p-green">Rentable</span></td></tr>
+        <tr><td class="t-name">Red de Energía del Perú</td><td class="num" style="text-align:right">S/ 7.1M</td><td class="num">19%</td><td><span class="pill p-copper">Estratégico</span></td></tr>
+        <tr><td class="t-name">Statkraft Perú</td><td class="num" style="text-align:right">S/ 6.2M</td><td class="num">13%</td><td><span class="pill p-copper">Estratégico</span></td></tr>
+        <tr><td class="t-name">Enel Distribución</td><td class="num" style="text-align:right">S/ 8.4M</td><td class="num">16%</td><td><span class="pill p-blue">Volumen</span></td></tr>
+        <tr><td class="t-name">Cliente C-bajo</td><td class="num" style="text-align:right">S/ 0.9M</td><td class="num">8%</td><td><span class="pill p-red">Bajo aporte</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <div class="grid g-3" style="margin-top:18px">
+    <div class="card" style="grid-column:span 2"><div class="card-h"><h3>Matriz de decisión comercial</h3><span class="sub">margen × potencial · tamaño = monto</span></div>
+      <div class="chart-wrap"><canvas id="ch-matriz"></canvas></div>
+      <div class="card-p" style="padding-top:0"><div class="legend"><span><i style="background:var(--green)"></i>Priorizar</span><span><i style="background:var(--voltage)"></i>Evaluar</span><span><i style="background:var(--red)"></i>Rechazar</span></div></div>
+    </div>
+    <div class="card"><div class="card-h"><h3>Capacidad de rechazo</h3></div><div class="card-p">
+      <div class="note" style="background:var(--green-soft);border-color:#bfe6d1;color:#1d6b48"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg><div><b style="color:#15543a">Sí, podemos esperar mejor oportunidad.</b> La operación está cubierta al 168% del punto de equilibrio.</div></div>
+      <p style="font-size:13px;color:var(--muted);margin:14px 0;font-style:italic">"¿Necesitamos esta venta para sostener la operación o podemos esperar una mejor oportunidad?"</p>
+      <div style="display:flex;flex-direction:column;gap:11px">
+        <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><span>Holgura sobre equilibrio</span><b class="num" style="color:var(--green)">+68%</b></div><div class="bar-mini"><i style="width:90%;background:var(--green)"></i></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><span>Negocios bajo margen mínimo</span><b class="num" style="color:var(--red)">5 op.</b></div><div class="bar-mini"><i style="width:24%;background:var(--red)"></i></div></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ============ MARKETING TÉCNICO ============ -->
+<section class="view" id="v-marketing">
+  <div class="page-head"><div class="eyebrow">Conocimiento · Posicionamiento</div><h1>Marketing Técnico</h1><p>Transformar el conocimiento técnico, comercial y estratégico de Industrial Supply en herramientas de venta, posicionamiento y generación de oportunidades.</p></div>
+
+  <div class="grid g-4">
+    <div class="kpi copper"><div class="k-l">Brochures</div><div class="k-v">5<small>tipos</small></div><div class="k-d"><span class="chip">corporativo · línea · fabricante</span></div></div>
+    <div class="kpi blue"><div class="k-l">Presentaciones</div><div class="k-v">8</div><div class="k-d"><span class="chip">por línea, sector y valor</span></div></div>
+    <div class="kpi teal"><div class="k-l">Centro audiovisual</div><div class="k-v">8<small>series</small></div><div class="k-d"><span class="chip">videos por categoría</span></div></div>
+    <div class="kpi green"><div class="k-l">Casos de éxito</div><div class="k-v">12</div><div class="k-d up">▲ 4 nuevos este año</div></div>
+  </div>
+
+  <div class="grid g-2" style="margin-top:18px;align-items:start">
+    <div class="card"><div class="card-h"><h3>Biblioteca Comercial</h3><span class="sub">estructura de material</span></div><div class="card-p"><div class="tree" id="treeMkt"></div></div></div>
+    <div class="card"><div class="card-h"><h3>Centro Audiovisual</h3><span class="sub">videos por categoría</span></div><div class="card-p">
+      <div class="li"><div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m23 7-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div><div class="li-b"><div class="li-t">Video corporativo</div><div class="li-s">presentación institucional</div></div><span class="pill p-green">Publicado</span></div>
+      <div class="li"><div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m23 7-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div><div class="li-b"><div class="li-t">Fabricantes (traducidos)</div><div class="li-s">presentación · tour fábrica · ensayos · certificaciones</div></div><span class="pill p-amber">3 / 8</span></div>
+      <div class="li"><div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m23 7-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div><div class="li-b"><div class="li-t">Inteligencia de mercado</div><div class="li-s">inversiones mineras · transmisión · renovables · automatización</div></div><span class="pill p-amber">En edición</span></div>
+      <div class="li"><div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m23 7-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div><div class="li-b"><div class="li-t">Soporte técnico y postventa</div><div class="li-s">recepción · instalación · mantenimiento · garantías</div></div><span class="pill p-blue">Guion</span></div>
+      <div class="li"><div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m23 7-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div><div class="li-b"><div class="li-t">Oportunidad comercial</div><div class="li-s">minería · distribuidoras · transmisión · EPCistas</div></div><span class="pill p-blue">Guion</span></div>
+    </div></div>
+  </div>
+
+  <div class="card" style="margin-top:18px"><div class="card-h"><h3>Casos de éxito destacados</h3><span class="sub">documentación estructurada</span></div>
+    <table><thead><tr><th>Proyecto</th><th>Cliente</th><th>Línea</th><th>Año</th><th style="text-align:right">Monto</th><th>Resultado</th></tr></thead><tbody>
+      <tr><td class="t-name">Subestación de compactación industrial</td><td>Aceros Arequipa</td><td>Celdas MT · Ormazabal</td><td class="num">2025</td><td class="num" style="text-align:right">S/ 1.90M</td><td><span class="pill p-green">Entregado a tiempo</span></td></tr>
+      <tr><td class="t-name">Modernización reclosers red rural</td><td>Hidrandina</td><td>Reclosers · Tavrida</td><td class="num">2025</td><td class="num" style="text-align:right">S/ 1.10M</td><td><span class="pill p-green">Recompra</span></td></tr>
+      <tr><td class="t-name">Equipos de patio SE 220 kV</td><td>Minera del sur</td><td>Equipos patio · S&C</td><td class="num">2024</td><td class="num" style="text-align:right">S/ 2.40M</td><td><span class="pill p-green">Referencia clave</span></td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- ============ GESTIÓN DEL CONOCIMIENTO ============ -->
+<section class="view" id="v-conocimiento">
+  <div class="page-head"><div class="eyebrow">Conocimiento · Escalabilidad</div><h1>Gestión del Conocimiento</h1><p>Documentar cómo trabaja la empresa para que el conocimiento no dependa de personas. Manuales, procedimientos y un programa de formación continua.</p></div>
+
+  <div class="grid g-3">
+    <div class="card"><div class="card-h"><h3>Manuales</h3></div><div class="card-p">
+      <div class="li"><div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="li-b"><div class="li-t">Manual comercial</div><div class="li-s">v2.1 · actualizado</div></div><span class="pill p-green">Listo</span></div>
+      <div class="li"><div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="li-b"><div class="li-t">Manual de CRM</div><div class="li-s">uso de oportunidades y seguimiento</div></div><span class="pill p-green">Listo</span></div>
+      <div class="li"><div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="li-b"><div class="li-t">Manual de licitaciones</div><div class="li-s">públicas y privadas</div></div><span class="pill p-amber">En curso</span></div>
+    </div></div>
+    <div class="card"><div class="card-h"><h3>Procedimientos</h3></div><div class="card-p">
+      <div class="li"><div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="li-b"><div class="li-t">Registro de oportunidades</div><div class="li-s">flujo estandarizado</div></div><span class="pill p-green">Activo</span></div>
+      <div class="li"><div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="li-b"><div class="li-t">Seguimiento comercial</div><div class="li-s">cadencia y compromisos</div></div><span class="pill p-green">Activo</span></div>
+      <div class="li"><div class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="li-b"><div class="li-t">Gestión documental</div><div class="li-s">nomenclatura y versiones</div></div><span class="pill p-green">Activo</span></div>
+    </div></div>
+    <div class="card"><div class="card-h"><h3>Capacitación</h3><span class="sub">Analista Comercial Jr.</span></div><div class="card-p">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><span>Uso del CRM</span><b class="num">90%</b></div><div class="bar-mini"><i style="width:90%"></i></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><span>Investigación de mercado</span><b class="num">70%</b></div><div class="bar-mini"><i style="width:70%;background:var(--blue)"></i></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><span>Análisis de rentabilidad</span><b class="num">55%</b></div><div class="bar-mini"><i style="width:55%;background:var(--teal)"></i></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><span>Gestión de licitaciones</span><b class="num">40%</b></div><div class="bar-mini"><i style="width:40%;background:var(--voltage)"></i></div></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="section-t">Estructura organizacional propuesta <span class="ln"></span></div>
+  <div class="card card-p"><div class="org">
+    <div class="org-node"><div class="r">Gerente General</div><div class="d">Dirección estratégica</div></div>
+    <div class="org-line"></div>
+    <div class="org-node lead"><div class="r">Director de Desarrollo de Negocios</div><div class="d">Estrategia · PMO comercial · Inteligencia de negocios · Mentoría</div></div>
+    <div class="org-line"></div>
+    <div class="org-node"><div class="r">Analista Comercial Junior</div><div class="d">CRM · Investigación · Reportes · Seguimiento</div></div>
+  </div></div>
+</section>
+
+<!-- ============ REPOSITORIO ============ -->
+<section class="view" id="v-repositorio">
+  <div class="page-head"><div class="eyebrow">Infraestructura digital</div><h1>Repositorio Corporativo</h1><p>Una sola estructura documental en la nube, accesible de forma remota para el personal autorizado. Fin de la información dispersa en correos y discos personales.</p></div>
+  <div class="note" style="margin-bottom:18px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg><div>Plataforma central sobre <b>entorno colaborativo en la nube</b> (Google Workspace / Microsoft 365 / servidor cloud privado), con una plataforma web propia como fase futura. Haz clic en cada carpeta para ver su contenido.</div></div>
+  <div class="tree" id="tree"></div>
+</section>
+<!-- VIEWS INSERTED BELOW -->
+</div>
+  </div>
+</div>
+<script>
+/* ===== NAVIGATION ===== */
+const crumbMap={
+ inicio:['Inicio','La propuesta de valor'],
+ dashboard:['Dashboard Gerencial','Visión consolidada del negocio'],
+ finanzas:['Inteligencia Financiera y Rentabilidad','Vender mejor, no solo vender más'],
+ crm:['CRM Comercial','Clientes, oportunidades y seguimiento'],
+ backlog:['Backlog Comercial','Histórico · actual · proyectado 2023–2028'],
+ cotizaciones:['Módulo de Cotizaciones','Emisión, seguimiento y conversión a orden de compra'],
+ negocios:['Inteligencia de Negocios','Proyectos, mercado y competencia'],
+ licitaciones:['Módulo de Licitaciones','Oportunidades, pipeline e historial'],
+ marketing:['Marketing Técnico','Biblioteca comercial y casos de éxito'],
+ conocimiento:['Gestión del Conocimiento','Procedimientos, manuales y capacitación'],
+ repositorio:['Repositorio Corporativo','Estructura documental centralizada']
+};
+const inited={};
+function go(view){
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='v-'+view));
+  document.getElementById('crumb').childNodes[0].nodeValue=crumbMap[view][0];
+  document.getElementById('crumbSub').textContent=crumbMap[view][1];
+  document.getElementById('scroll').scrollTop=0;
+  if(!inited[view]){ (charts[view]||function(){})(); inited[view]=true; }
+  closeSide();
+}
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('.nav-item');if(b)go(b.dataset.view);});
+function closeSide(){document.getElementById('side').classList.remove('open');document.getElementById('scrim').classList.remove('show');}
+document.getElementById('menuBtn').onclick=()=>{document.getElementById('side').classList.add('open');document.getElementById('scrim').classList.add('show');};
+document.getElementById('scrim').onclick=closeSide;
+/* ===== CHART SETUP ===== */
+const C={copper:'#C26A3A',copperL:'#E0A883',blue:'#3A6EA5',teal:'#1F8A8A',green:'#2E9E6B',volt:'#F2A900',red:'#C9483B',ink:'#16202A',muted:'#697682',line:'#E2E6EB'};
+Chart.defaults.font.family="'Inter',sans-serif";
+Chart.defaults.font.size=12;
+Chart.defaults.color=C.muted;
+Chart.defaults.plugins.legend.labels.usePointStyle=true;
+Chart.defaults.plugins.legend.labels.boxWidth=8;
+Chart.defaults.plugins.legend.labels.padding=14;
+Chart.defaults.plugins.tooltip.backgroundColor='#16202A';
+Chart.defaults.plugins.tooltip.padding=11;
+Chart.defaults.plugins.tooltip.cornerRadius=8;
+Chart.defaults.plugins.tooltip.titleFont={family:"'Space Grotesk'",size:13};
+Chart.defaults.maintainAspectRatio=false;
+const gridY={grid:{color:C.line,drawTicks:false},border:{display:false}};
+const gridX={grid:{display:false},border:{display:false}};
+
+const charts={
+ dashboard(){
+  new Chart(ch('rev'),{type:'bar',data:{labels:['2023','2024','2025','2026','2027','2028'],
+    datasets:[{label:'Facturación S/ M',data:[14.2,15.8,17.0,28.4,36.0,44.0],
+      backgroundColor:(c)=>c.dataIndex>=3?C.copper:'#B9C2CB',borderRadius:6,maxBarThickness:46}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>'S/ '+x.raw+' M'+(x.dataIndex>=3?' (proy.)':'')}}},scales:{y:{...gridY,ticks:{callback:v=>'S/'+v+'M'}},x:gridX}}});
+  new Chart(ch('mix'),{type:'doughnut',data:{labels:['Celdas MT','Transformadores','Equipos de patio','Reclosers','Fotovoltaicos','Industrial Supply'],
+    datasets:[{data:[28,22,18,12,11,9],backgroundColor:[C.copper,C.blue,C.teal,C.volt,C.green,'#9AA6B0'],borderWidth:2,borderColor:'#fff'}]},
+    options:{cutout:'62%',plugins:{legend:{position:'right',labels:{font:{size:11},padding:9}},tooltip:{callbacks:{label:x=>x.label+': '+x.raw+'%'}}}}});
+  new Chart(ch('winloss'),{type:'doughnut',data:{labels:['Ganados','Perdidos','En proceso'],
+    datasets:[{data:[38,21,53],backgroundColor:[C.green,C.red,'#D7DCE2'],borderWidth:2,borderColor:'#fff'}]},
+    options:{cutout:'68%',plugins:{legend:{display:false}}}});
+ },
+ crm(){
+  new Chart(ch('clientes'),{type:'bar',data:{labels:['Distribuidoras','Mineras','Generadoras','Transmisoras','EPC / Contratistas','Industria'],
+    datasets:[{label:'Clientes',data:[18,15,12,8,21,12],backgroundColor:C.copper,borderRadius:5,maxBarThickness:22}]},
+    options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{...gridY},y:gridX}}});
+ },
+ cotizaciones(){
+  new Chart(ch('cotiz'),{type:'bar',data:{labels:['Ene','Feb','Mar','Abr','May','Jun'],
+    datasets:[{label:'Cotizado',data:[5.2,6.1,5.8,7.2,6.4,6.8],backgroundColor:'#C9D3DB',borderRadius:5,maxBarThickness:26},
+      {label:'Aprobado',data:[1.8,2.3,2.1,2.9,2.4,2.6],backgroundColor:C.copper,borderRadius:5,maxBarThickness:26}]},
+    options:{plugins:{tooltip:{callbacks:{label:x=>x.dataset.label+': S/ '+x.raw+'M'}}},scales:{y:{...gridY,ticks:{callback:v=>'S/'+v+'M'}},x:gridX}}});
+ },
+ backlog(){
+  const ds=(l,d,c)=>({label:l,data:d,backgroundColor:c,borderRadius:3,maxBarThickness:42});
+  new Chart(ch('backlog'),{type:'bar',data:{labels:['2023','2024','2025','2026','2027','2028'],
+    datasets:[ds('Celdas MT',[4,4.4,4.8,8,10,12],C.copper),ds('Transformadores',[3.2,3.5,3.7,6,8,10],C.blue),
+      ds('Equipos de patio',[2.6,2.8,3,5,6.5,8],C.teal),ds('Reclosers',[1.6,1.8,1.9,3.4,4.5,5.5],C.volt),
+      ds('Fotovoltaicos',[1.2,1.5,1.8,3.5,4.5,5.5],C.green),ds('Industrial Supply',[1.6,1.8,1.8,2.5,2.5,3],'#9AA6B0')]},
+    options:{plugins:{tooltip:{callbacks:{label:x=>x.dataset.label+': S/ '+x.raw+'M'}}},scales:{x:{...gridX,stacked:true},y:{...gridY,stacked:true,ticks:{callback:v=>'S/'+v+'M'}}}}});
+ },
+ negocios(){
+  new Chart(ch('sector'),{type:'bar',data:{labels:['Minería','Transmisión','Distribución','Generación','Industria','Renovables'],
+    datasets:[{label:'Oportunidad S/ M',data:[14.5,9.8,8.2,6.4,5.1,7.2],backgroundColor:[C.copper,C.blue,C.teal,C.green,'#9AA6B0',C.volt],borderRadius:6,maxBarThickness:46}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>'S/ '+x.raw+' M'}}},scales:{y:{...gridY,ticks:{callback:v=>'S/'+v+'M'}},x:gridX}}});
+  new Chart(ch('origen'),{type:'doughnut',data:{labels:['Privados','Públicos','Históricos','Futuros'],
+    datasets:[{data:[48,22,18,12],backgroundColor:[C.copper,C.blue,'#9AA6B0',C.teal],borderWidth:2,borderColor:'#fff'}]},
+    options:{cutout:'60%',plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}}});
+ },
+ finanzas(){
+  new Chart(ch('equilibrio'),{type:'line',data:{labels:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+    datasets:[
+      {label:'Ingresos acum.',data:[2.1,4.3,6.8,9.4,12.3,15.0,17.8,20.1,22.6,24.4,26.5,28.4],borderColor:C.green,backgroundColor:'rgba(46,158,107,.08)',fill:true,tension:.35,borderWidth:2.5,pointRadius:0},
+      {label:'Costos totales acum.',data:[1.9,3.7,5.6,7.5,9.4,11.3,13.2,15.1,17.0,18.9,20.8,22.7],borderColor:C.red,borderDash:[5,4],tension:.35,borderWidth:2,pointRadius:0,fill:false}]},
+    options:{plugins:{tooltip:{callbacks:{label:x=>x.dataset.label+': S/ '+x.raw+'M'}}},scales:{y:{...gridY,ticks:{callback:v=>'S/'+v+'M'}},x:gridX}}});
+  new Chart(ch('costos'),{type:'doughnut',data:{labels:['Compras / importaciones','Logística','Planilla','Comisiones','Software / servicios','Alquiler / admin.'],
+    datasets:[{data:[58,9,16,6,5,6],backgroundColor:[C.copper,C.volt,C.blue,C.teal,C.green,'#9AA6B0'],borderWidth:2,borderColor:'#fff'}]},
+    options:{cutout:'58%',plugins:{legend:{position:'bottom',labels:{font:{size:10.5},padding:8}},tooltip:{callbacks:{label:x=>x.label+': '+x.raw+'%'}}}}});
+  new Chart(ch('rentlinea'),{type:'bar',data:{labels:['Reclosers','Celdas MT','Industrial Supply','Transformadores','Equipos de patio','Fotovoltaicos'],
+    datasets:[{label:'Margen %',data:[31,26,22,19,17,12],
+      backgroundColor:(c)=>c.raw>=18?C.green:c.raw>=14?C.volt:C.red,borderRadius:6,maxBarThickness:40}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>'Margen '+x.raw+'%'}}},
+      scales:{y:{...gridY,ticks:{callback:v=>v+'%'},suggestedMax:35},x:gridX}}});
+  const pt=(x,y,r,c,n)=>({x,y,r,bg:c,n});
+  const data=[pt(31,72,16,C.green,'Reclosers'),pt(26,80,20,C.green,'Celdas MT'),pt(19,68,22,C.green,'Transformadores'),
+    pt(17,55,18,C.volt,'Equipos patio'),pt(22,40,12,C.volt,'Industrial Supply'),pt(12,75,26,C.red,'Fotovoltaicos'),pt(8,30,10,C.red,'Bajo aporte')];
+  new Chart(ch('matriz'),{type:'bubble',data:{datasets:data.map(d=>({label:d.n,data:[{x:d.x,y:d.y,r:d.r}],backgroundColor:d.bg+'cc',borderColor:d.bg,borderWidth:1.5}))},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{title:x=>x[0].dataset.label,label:x=>['Margen: '+x.raw.x+'%','Potencial: '+x.raw.y+'/100']}}},
+      scales:{x:{...gridY,title:{display:true,text:'Margen (%)',color:C.muted},suggestedMin:5,suggestedMax:35,ticks:{callback:v=>v+'%'}},
+        y:{...gridY,title:{display:true,text:'Potencial de mercado',color:C.muted},suggestedMin:20,suggestedMax:95}}}});
+ }
+};
+function ch(id){return document.getElementById('ch-'+id);}
+
+/* ===== GENERIC NESTED TREE ===== */
+const _chev='<span class="chev"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></span>';
+const _fld='<span class="fld"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg></span>';
+const _doc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>';
+function nodeHTML(item){
+  if(typeof item==='string') return `<span class="leaf">${_doc}${item}</span>`;
+  const code=item.c?`<b style="font-family:var(--mono);color:var(--muted);margin-right:8px">${item.c}</b>`:'';
+  const inner=item.items.map(nodeHTML).join('');
+  return `<div class="tree-node${item.open?' open':''}">
+    <div class="tree-head" onclick="this.parentElement.classList.toggle('open')">
+      ${_chev}${_fld}<span class="n">${code}${item.n}</span><span class="c">${item.items.length} elementos</span>
+    </div><div class="tree-body">${inner}</div></div>`;
+}
+function renderTree(id,nodes){const el=document.getElementById(id);if(el)el.innerHTML=nodes.map(nodeHTML).join('');}
+
+const repo=[
+ {c:'01',n:'Gerencia',open:true,items:['Indicadores','Planeamiento estratégico','Proyecciones']},
+ {c:'02',n:'Comercial',items:[
+   'CRM','Oportunidades',
+   {n:'Cotizaciones',items:['Enviadas','En elaboración','Aprobadas','Por línea de negocio','Por cliente','Históricas']},
+   {n:'Órdenes de compra',items:['OC de clientes','OC a fabricantes','En proceso','Recibidas','Históricas']},
+   'Seguimiento']},
+ {c:'03',n:'Marketing / Publicidad',items:[
+   {n:'Brochures',items:[
+     'Brochure corporativo (el más importante)',
+     {n:'Brochure por línea de negocio',items:['Equipos de patio','Celdas de media tensión','Reclosers','Transformadores','Equipos fotovoltaicos']},
+     {n:'Brochure por fabricante',items:['ABB','Sieyuan','Ankura Electric','Phelps Dodge','Taich','Line Power','Changlan','Tano Cable']},
+     'Brochure por sector','Brochure de casos de éxito','Brochure de capacidades técnicas']},
+   {n:'Presentaciones',items:['Presentación corporativa','Presentación de equipos de patio','Presentación de celdas de media tensión','Presentación de equipos fotovoltaicos','Presentación para minería','Presentación para EPCistas','Presentación de casos de éxito','Presentaciones de rentabilidad y valor (gerencias)']},
+   {n:'Videos',items:[
+     'Video corporativo','Video de producto','Video de casos de éxito','Videos educativos (ingeniería aplicada)',
+     {n:'Videos fabricantes traducidos',items:['Presentación','Tour fábrica','Laboratorios de ensayo','Certificaciones internacionales']},
+     {n:'Videos de inteligencia de mercado',items:['Principales inversiones mineras 2026–2028','Proyectos de transmisión en Perú','Oportunidades en energías renovables','Tendencias en automatización eléctrica']},
+     {n:'Videos de soporte técnico y postventa',items:['Recepción e inspección de equipos','Instalación de equipos','Mantenimiento de equipos','Garantías y soporte']},
+     {n:'Videos comerciales de oportunidad',items:['Soluciones para minería','Soluciones para distribuidoras','Soluciones para transmisión','Soluciones para EPCistas']}]},
+   'Casos de éxito','Merchandising']},
+ {c:'04',n:'Ingeniería',items:['Fichas técnicas · Catálogos','Especificaciones','Memorias técnicas']},
+ {c:'05',n:'Fabricantes',items:['Certificaciones','Historial','Catálogos','Garantías','Contactos','Historial de compras','BD de precios']},
+ {c:'06',n:'Proyectos',items:['Privados','Públicos','Históricos','Futuros']},
+ {c:'07',n:'Inteligencia Comercial',items:['Competidores','Productos / marcas','Fortalezas / debilidades','Historial de participación','Precios','Mercado','Licitaciones']},
+ {c:'08',n:'Clientes',items:['Contactos','Historial de compras y pagos','Seguimiento']},
+ {c:'09',n:'Gestión del Conocimiento',items:['Manuales','Procedimientos','Capacitación']}
+];
+const biblioteca=[
+ {n:'Biblioteca Comercial',open:true,items:[
+   {n:'Brochure',items:['Corporativo','Por línea de negocio','Por fabricante','Casos de éxito','Capacidades técnicas']},
+   {n:'Presentaciones',items:['Corporativa','Equipos de patio','Celdas MT','Equipos fotovoltaicos','Minería','EPCistas','Casos de éxito','Rentabilidad y valor']},
+   {n:'Centro Audiovisual',items:[{n:'Videos',items:['Corporativo','Producto','Casos de éxito','Educativos','Fabricantes (traducidos)','Soporte Técnico','Inteligencia de mercado','Oportunidad comercial']}]},
+   'Merchandising']},
+ {n:'Fichas técnicas',items:['Por línea de negocio','Por fabricante','Especificaciones','Catálogos']}
+];
+charts.repositorio=()=>renderTree('tree',repo);
+charts.marketing=()=>renderTree('treeMkt',biblioteca);
+
+/* ===== LICITACIONES PIPELINE ===== */
+const licStages=[['Detectada',9,'#3A6EA5'],['Análisis',7,'#2F7EA0'],['Go / No Go',6,'#1F8A8A'],['Oferta',4,'#C26A3A'],['Seguimiento',4,'#B86A3C'],['Adjudicación',3,'#D08A2E'],['Perfeccionamiento de Contrato',2,'#2E9E6B'],['Conformidad',2,'#1d7a4f']];
+charts.licitaciones=()=>{
+  const el=document.getElementById('licPipeline');if(!el)return;
+  el.innerHTML=licStages.map(([n,c,col])=>`<div class="f-row"><div class="f-bar" style="background:${col};width:${Math.max(c/9*100,34)}%">${n}</div><div class="f-meta"><b>${c}</b> ${c===1?'licitación':'licitaciones'}</div></div>`).join('');
+};
+
+</script>
+</body>
+</html>
